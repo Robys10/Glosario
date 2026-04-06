@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reto de Razonamiento Verbal</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        #game-container {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            max-width: 600px;
+            width: 90%;
+            text-align: center;
+        }
+        h1 { color: #1a73e8; margin-bottom: 0.5rem; }
+        #word-display {
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 1.5rem 0;
+            color: #202124;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        button {
+            padding: 12px;
+            font-size: 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: left;
+        }
+        button:hover {
+            background-color: #f8f9fa;
+            border-color: #1a73e8;
+        }
+        #feedback {
+            margin-top: 1rem;
+            font-weight: bold;
+            height: 20px;
+        }
+        .score { margin-top: 1rem; color: #5f6368; }
+        .correct { background-color: #d4edda !important; border-color: #28a745 !important; }
+        .incorrect { background-color: #f8d7da !important; border-color: #dc3545 !important; }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <h1>Glosario RV</h1>
+    <p>Selecciona el significado correcto:</p>
+    <div id="word-display">CARGANDO...</div>
+    <div class="options-container" id="options"></div>
+    <div id="feedback"></div>
+    <div class="score">Puntaje: <span id="score-val">0</span></div>
+</div>
+
+<script>
+    const glosario = [
+        { p: "ABDICAR", d: "Renunciar a una dignidad, derecho o cargo." },
+        { p: "ABYECTO", d: "Despreciable, vil en extremo." },
+        { p: "ACIAGO", d: "Desgraciado, infausto o de mal agüero." },
+        { p: "ADREDE", d: "Con deliberada intención." },
+        { p: "ALELVOSÍA", d: "Precaución para cometer un delito con seguridad y sin riesgo." },
+        { p: "AMPULOSO", d: "Lenguaje o estilo hinchado y redundante." },
+        { p: "BIZARRÍA", d: "Gallardía, valor o generosidad." },
+        { p: "CÁUSTICO", d: "Que quema los tejidos o es irónico y agresivo." },
+        { p: "CEJAR", d: "Retroceder, aflojar o ceder en un empeño." },
+        { p: "EFÍMERO", d: "Que dura un solo día o muy poco tiempo." },
+        { p: "BALDÓN", d: "Oprobio, injuria de palabra." },
+        { p: "BARRUNTAR", d: "Prever o conjeturar por alguna señal o indicio." }
+    ];
+
+    let score = 0;
+    let currentWord = {};
+
+    function nextQuestion() {
+        document.getElementById('feedback').innerText = "";
+        const optionsDiv = document.getElementById('options');
+        optionsDiv.innerHTML = "";
+        
+        // Seleccionar palabra aleatoria
+        currentWord = glosario[Math.floor(Math.random() * glosario.length)];
+        document.getElementById('word-display').innerText = currentWord.p;
+
+        // Crear opciones (1 correcta + 2 falsas)
+        let choices = [currentWord.d];
+        while(choices.length < 3) {
+            let randomDef = glosario[Math.floor(Math.random() * glosario.length)].d;
+            if(!choices.includes(randomDef)) choices.push(randomDef);
+        }
+        
+        // Mezclar opciones
+        choices.sort(() => Math.random() - 0.5);
+
+        choices.forEach(choice => {
+            const btn = document.createElement('button');
+            btn.innerText = choice;
+            btn.onclick = () => checkAnswer(choice, btn);
+            optionsDiv.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(selected, btn) {
+        const buttons = document.querySelectorAll('#options button');
+        buttons.forEach(b => b.disabled = true); // Bloquear botones
+
+        if(selected === currentWord.d) {
+            btn.classList.add('correct');
+            document.getElementById('feedback').innerText = "¡Excelente! ✨";
+            score++;
+            document.getElementById('score-val').innerText = score;
+        } else {
+            btn.classList.add('incorrect');
+            document.getElementById('feedback').innerText = "Casi... sigue practicando.";
+            // Mostrar la correcta
+            buttons.forEach(b => {
+                if(b.innerText === currentWord.d) b.classList.add('correct');
+            });
+        }
+
+        setTimeout(nextQuestion, 2000);
+    }
+
+    // Iniciar juego
+    nextQuestion();
+</script>
+
+</body>
+</html>
